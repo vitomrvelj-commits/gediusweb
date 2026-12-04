@@ -378,7 +378,9 @@ a.ep:hover{opacity:.85}
 .w6{grid-column:span 6;aspect-ratio:16/9}
 @media(max-width:760px){
   .gallery{grid-template-columns:1fr}
-  .w3,.w2,.w6{grid-column:span 1;aspect-ratio:4/3}
+  .w3,.w2,.w6{grid-column:span 1}   /* keep each photo's own ratio on phones: no cropping */
+  .w3,.w6{aspect-ratio:16/9}
+  .w2{aspect-ratio:2/3}
 }
 .gal-note{
   margin-top:clamp(20px,3vw,32px);display:flex;justify-content:space-between;
