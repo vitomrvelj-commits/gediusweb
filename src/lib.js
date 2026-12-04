@@ -1,6 +1,4 @@
-// Gedius — Cloudflare Worker.
-// Static site is served from ./public (see wrangler.jsonc "assets").
-// This script only handles /api/* routes; everything else falls through to assets.
+// Gedius — API handlers used by the Cloudflare Pages Functions in ./functions/api.
 //
 // Bindings / secrets (set in Cloudflare, never in code):
 //   SUBSCRIBERS      KV namespace  — mailing list (key: email:<address>)
@@ -16,7 +14,7 @@ const json = (body, status = 200, extra = {}) =>
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra },
   });
 
-async function subscribe(request, env) {
+export async function subscribe(request, env) {
   if (!env.SUBSCRIBERS) return json({ ok: false, error: "not_configured" }, 503);
 
   // Same-origin only: browsers send Origin on POST fetches.
@@ -55,7 +53,7 @@ async function subscribe(request, env) {
   return json({ ok: true });
 }
 
-async function exportSubscribers(request, env) {
+export async function exportSubscribers(request, env) {
   const auth = request.headers.get("authorization") || "";
   if (!env.ADMIN_TOKEN || auth !== `Bearer ${env.ADMIN_TOKEN}`) {
     return json({ ok: false, error: "unauthorized" }, 401);
@@ -80,7 +78,7 @@ async function exportSubscribers(request, env) {
   });
 }
 
-async function episodes(env, ctx) {
+export async function episodes(env, ctx) {
   if (!env.YOUTUBE_API_KEY) return json({ ok: false, error: "not_configured" }, 503);
 
   const cache = caches.default;
@@ -114,19 +112,3 @@ async function episodes(env, ctx) {
   ctx.waitUntil(cache.put(cacheKey, res.clone()));
   return res;
 }
-
-export default {
-  async fetch(request, env, ctx) {
-    const { pathname } = new URL(request.url);
-    try {
-      if (pathname === "/api/subscribe" && request.method === "POST") return await subscribe(request, env);
-      if (pathname === "/api/subscribers" && request.method === "GET") return await exportSubscribers(request, env);
-      if (pathname === "/api/episodes" && request.method === "GET") return await episodes(env, ctx);
-    } catch (err) {
-      console.error(err);
-      return json({ ok: false, error: "server_error" }, 500);
-    }
-    if (pathname.startsWith("/api/")) return json({ ok: false, error: "not_found" }, 404);
-    return env.ASSETS.fetch(request);
-  },
-};

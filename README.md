@@ -1,11 +1,12 @@
 # Gedius — official website
 
-Jednostranični web (statički) + Cloudflare Worker za mailing listu i YouTube popis epizoda.
+Jednostranični web (statički) + Cloudflare Pages Functions za mailing listu i YouTube popis epizoda.
 
 ```
 public/        statički web (index.html, assets/, 404.html, _headers)
-src/worker.js  /api/subscribe, /api/subscribers (CSV export), /api/episodes
-wrangler.jsonc Cloudflare config (assets + KV binding SUBSCRIBERS)
+functions/api  /api/subscribe, /api/subscribers (CSV export), /api/episodes
+src/lib.js     logika API-ja
+wrangler.jsonc Cloudflare Pages config (output dir + KV binding SUBSCRIBERS)
 ```
 
 ## Lokalno
@@ -15,10 +16,9 @@ npm run dev        # http://localhost:8787
 ```
 
 ## Deploy
-Cloudflare → Workers & Pages → Create → Import a repository → odaberi ovaj repo.
-Build command: *(prazno)* · Deploy command: `npx wrangler deploy`. Svaki push na `main` objavljuje novu verziju.
+Cloudflare Pages povezan s ovim repoom. Build command: *(prazno)* · Build output directory: `public`. Svaki push na `main` objavljuje novu verziju.
 
-## Secrets (Cloudflare → Worker → Settings → Variables and Secrets)
+## Secrets (Cloudflare → Pages projekt → Settings → Variables and Secrets)
 - `ADMIN_TOKEN` — bilo koji dugi nasumični string; za izvoz liste:
   `curl -H "Authorization: Bearer <ADMIN_TOKEN>" https://<domena>/api/subscribers > subscribers.csv`
 - `YOUTUBE_API_KEY` — *opcionalno*; bez njega ostaje ručni popis epizoda u HTML-u.
