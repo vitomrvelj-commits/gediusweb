@@ -358,6 +358,7 @@ a.ep:hover{opacity:.85}
 @media(max-width:700px){.date-row{grid-template-columns:1fr;gap:8px}}
 .date-row .d{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--burg)}
 .date-row .v{font-weight:500}
+.date-row[hidden],.live-empty[hidden],#dateList[hidden]{display:none}
 .date-row .v small{display:block;font-weight:400;color:var(--mute);font-size:13.5px}
 
 /* ---------- gallery ---------- */
@@ -606,19 +607,38 @@ footer{background:var(--burg-ink);color:var(--bone);padding:clamp(44px,6vw,72px)
     </div>
 
     <!--
-      TO ADD A DATE, paste this above .live-empty and delete the empty state:
-      <div class="date-row">
-        <span class="d">12 Oct 2026</span>
-        <span class="v">Kino Šiška <small>Ljubljana, Slovenia</small></span>
-        <a class="btn ghost" href="TICKET_URL">Tickets</a>
-      </div>
+      TO ADD A DATE, copy a .date-row below into #dateList. data-date is YYYY-MM-DD;
+      past dates hide themselves automatically, and when none are left the
+      "No dates announced yet" block appears. Without a ticket link, replace the
+      button with <span class="mono" style="color:var(--burg)">Free entrance</span>.
     -->
+    <div id="dateList">
+      <div class="date-row" data-date="2026-12-26">
+        <span class="d">26 Dec 2026</span>
+        <span class="v">Caprisov Božični Koncert <small>Arena Bonifika, Koper, Slovenia</small></span>
+        <a class="btn ghost" href="https://www.eventim.hr/en/event/petar-graso-caprisov-bozicni-koncert-2026-arena-bonifika-koper-22358127/" target="_blank" rel="noopener">Tickets</a>
+      </div>
+      <div class="date-row" data-date="2026-12-28">
+        <span class="d">28 Dec 2026</span>
+        <span class="v">Gedius Solo Concert <small>Festivalski šotor, center Ankarana, Slovenia</small></span>
+        <span class="mono" style="color:var(--burg)">Free entrance</span>
+      </div>
+      <div class="date-row" data-date="2027-02-26">
+        <span class="d">26 Feb 2027</span>
+        <span class="v">Petar Grašo, Boka Conga, Gedius <small>Celjski sejem, Dvorana K, Celje, Slovenia</small></span>
+        <a class="btn ghost" href="https://www.eventim.si/event/petar-graso-boka-conga-gedius-celjski-sejem-dvorana-k-22435309/" target="_blank" rel="noopener">Tickets</a>
+      </div>
+    </div>
 
-    <div class="live-empty">
+    <div class="live-empty" id="liveEmpty" hidden>
       <div>
         <h3>No dates announced yet</h3>
         <p>Shows go out to the mailing list before they go anywhere else. Booking enquiries go through Louder.</p>
       </div>
+    </div>
+
+    <div class="gal-note">
+      <p>New dates go to the mailing list first. Booking enquiries go through Louder.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <span class="rise-wrap"><span class="rise-slot" data-size=".22" data-out="1" data-lift="7" data-group="bell" data-anchor="1" aria-hidden="true"><img src="assets/img/icon-bell.png" alt="" draggable="false"></span><a class="btn" href="#signup">Subscribe</a></span>
         <a class="btn ghost" href="https://louder.hr/gedius-booking/" target="_blank" rel="noopener">Booking</a>
@@ -911,6 +931,21 @@ footer{background:var(--burg-ink);color:var(--bone);padding:clamp(44px,6vw,72px)
   }).catch(function(err){
     console.info('Episode list: using static fallback.', err.message);
   });
+})();
+</script>
+
+<script>
+/* CONCERTS — hide dates that have passed; show the empty state when none are left. */
+(function(){
+  var list=document.getElementById('dateList'),empty=document.getElementById('liveEmpty');
+  if(!list||!empty) return;
+  var now=new Date(), today=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2);
+  var left=0;
+  [].forEach.call(list.querySelectorAll('.date-row'),function(r){
+    if((r.getAttribute('data-date')||'9999')<today) r.hidden=true; else left++;
+  });
+  empty.hidden=left>0;
+  if(!left) list.hidden=true;
 })();
 </script>
 
